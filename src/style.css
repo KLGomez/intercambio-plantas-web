@@ -39,3 +39,11 @@ input { flex:1; min-width:120px; padding:11px; border:1px solid #718c80; border-
 article small { color:#416651 }
 .account { padding:0 16px; overflow-wrap:anywhere }
 .saved { margin-bottom:20px }
+.group { margin:12px 0; padding:12px 0; border-top:1px solid #d9e4d5 }
+.group form,.review { display:grid; gap:10px; min-width:0; margin:10px 0 }
+.group input[type=checkbox] { min-width:0; width:20px; height:20px; vertical-align:middle; accent-color:#195842 }
+.group label { line-height:1.6 }
+.group input:not([type=checkbox]),.group select { min-width:0; width:100% }
+.group select { background:white; color:inherit; border:1px solid #718c80; border-radius:12px; font:inherit; padding:10px }
+.group a { color:#195842 }
+.person { padding:12px; border-radius:14px; background:#f4f5ed; overflow-wrap:anywhere }

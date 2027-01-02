@@ -25,3 +25,14 @@ Copiá .env.example a .env.local y completá únicamente los valores públicos d
 - Para descargar una lista se necesita un acuerdo vigente en un encuentro confirmado. Se guarda un encuentro por API, proyecto y usuario. La lista guardada se puede volver a abrir aunque el encuentro ya no figure entre los tres próximos. Al salir, la aplicación pide confirmación si hay marcas pendientes antes de borrar la lista local.
 
 Para validar el piloto, probá el acceso con dos cuentas distintas del mismo proyecto, verificá que cada una vea sus propios acuerdos y repetí el escenario en modo avión. La prueba automatizada usa credenciales temporales y no abre ventanas de proveedores externos.
+
+## Solicitudes y permisos por grupo
+
+En la vista de encuentros, el primer encuentro de cada grupo integrado muestra el estado de participación. Para consultar un cambio hecho por otra persona, usá **Actualizar mis permisos**. La descarga de una lista requiere membresía aprobada y un encuentro confirmado.
+
+- Para solicitar ingreso hay que aceptar expresamente las reglas. Podés definir `VITE_GROUP_RULES` como un mapa JSON de identificadores a enlaces HTTPS, por ejemplo `{"g":"https://example.org/reglas"}`. Sin enlace, la pantalla indica que se soliciten las reglas a la organización. La aplicación no inventa ni acepta condiciones por el usuario.
+- Se puede retirar una solicitud pendiente y volver a enviarla. Una solicitud rechazada o un acceso suspendido o revocado requiere intervención de administración.
+- En **Gestionar participantes**, los organizadores aprobados con revisión delegada pueden aprobar, rechazar o suspender. Administración también puede revocar, restablecer accesos y cambiar roles. Solo un organizador puede recibir permiso de revisión. Las decisiones requieren un motivo interno.
+- La API vuelve a validar cada permiso y la versión del registro. Ante un conflicto se debe volver a consultar la lista antes de decidir. Las solicitudes y acciones de moderación requieren conexión y no se guardan en la cola de entregas.
+
+La gestión se muestra para los grupos que aparecen en los próximos encuentros de la búsqueda. Todavía no hay un directorio independiente para los grupos sin encuentros publicados.

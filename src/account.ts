@@ -1,3 +1,5 @@
+import type { Account } from './groups.ts'
+
 export type User = { uid: string; getIdToken(force?: boolean): Promise<string> }
 export type Identity = {
   current(): User | null
@@ -7,7 +9,7 @@ export type Identity = {
 }
 
 export type Encounter = {
-  id: string; name: string; zone: string; place: string; starts: number
+  id: string; group_id: string; name: string; zone: string; place: string; starts: number
   timezone: string; status: 'confirmed' | 'tentative'; integrated: boolean
 }
 
@@ -27,8 +29,8 @@ export async function upcoming(base: string, zone: string, signal?: AbortSignal)
   if (!response.ok) throw Error('No se pudieron consultar los encuentros.')
   const rows = await response.json()
   if (!Array.isArray(rows)) throw Error('Respuesta de encuentros inválida.')
-  return rows.map(({ id, name, zone, place, starts, timezone, status, integrated }) =>
-    ({ id, name, zone, place, starts, timezone, status, integrated }))
+  return rows.map(({ id, group_id, name, zone, place, starts, timezone, status, integrated }) =>
+    ({ id, group_id, name, zone, place, starts, timezone, status, integrated }))
 }
 
 export function sessionFor(identity: Pick<Identity, 'current'>, uid: string) {
@@ -41,7 +43,7 @@ export function sessionFor(identity: Pick<Identity, 'current'>, uid: string) {
   }
 }
 
-export async function profile(base: string, session: ReturnType<typeof sessionFor>, alias?: string) {
+export async function profile(base: string, session: ReturnType<typeof sessionFor>, alias?: string): Promise<Account | null> {
   const { token, uid } = await session()
   const response = await fetch(base + '/me', {
     method: alias === undefined ? 'GET' : 'PUT',
@@ -53,5 +55,6 @@ export async function profile(base: string, session: ReturnType<typeof sessionFo
   if (!response.ok) throw Error(response.status === 403 ? 'Cuenta suspendida.' : 'No se pudo consultar el perfil.')
   const data = await response.json()
   if (data.uid !== uid || !data.alias) throw Error('Perfil incorrecto.')
-  return String(data.alias)
+  if (alias !== undefined) return profile(base, session)
+  return { uid, alias: String(data.alias), admin: data.admin, memberships: data.memberships }
 }

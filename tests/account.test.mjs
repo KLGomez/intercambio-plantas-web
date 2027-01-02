@@ -21,7 +21,7 @@ test('busca sin sesión y conserva sólo los campos públicos de la vista', asyn
     return Response.json([{ id: 'g', email: 'privado', group_id: 'interno' }])
   })
   const [item] = await upcoming(base, ' Quilmes & Sur ')
-  assert.deepEqual(Object.keys(item).sort(), ['id','integrated','name','place','starts','status','timezone','zone'])
+  assert.deepEqual(Object.keys(item).sort(), ['group_id','id','integrated','name','place','starts','status','timezone','zone'])
 })
 
 test('el cambio de usuario durante la renovación bloquea el envío', async () => {
@@ -48,14 +48,18 @@ test('un 401 reintenta una vez con un token nuevo y la misma operación', async 
 })
 
 test('perfil inexistente, creación por alias y rechazo de otra identidad', async t => {
+  let created = false
   t.mock.method(globalThis, 'fetch', async (url, init) => {
     assert.equal(url, base + '/me')
     assert.equal(init.headers.Authorization, 'Bearer test')
-    if (init.method === 'GET') return new Response(null, { status: 403 })
+    if (init.method === 'GET') return created
+      ? Response.json({ uid: 'a', alias: 'Ana', memberships: [], admin: 0 })
+      : new Response(null, { status: 403 })
+    created = true
     const { alias } = JSON.parse(init.body)
     return Response.json({ uid: alias === 'Ana' ? 'a' : 'b', alias })
   })
   assert.equal(await profile(base, session), null)
-  assert.equal(await profile(base, session, ' Ana '), 'Ana')
+  assert.equal((await profile(base, session, ' Ana ')).alias, 'Ana')
   await assert.rejects(profile(base, session, 'Bea'), /Perfil incorrecto/)
 })

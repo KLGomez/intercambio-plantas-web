@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react'
+import { groupApi, type Account as Profile } from './groups'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { profile, sessionFor, type Identity, type User } from './account'
 import { firebaseIdentity } from './firebase'
 import { Explore } from './Explore'
@@ -51,7 +52,25 @@ function Account({ base, auth, uid }: { base: string; auth: Identity; uid: strin
   const [list, setList] = useState<List>()
   const [selected, setSelected] = useState('')
   const [saved, setSaved] = useState('')
-  const [alias, setAlias] = useState<string | null>()
+  const [account, setAccount] = useState<Profile | null>()
+  const alias = account === null ? null : account?.alias
+  const session = useMemo(() => sessionFor(auth, uid), [auth, uid])
+  const api = useMemo(() => groupApi(base, session), [base, session])
+  const refresh = useCallback(async () => {
+    try {
+      const next = await profile(base, session)
+      if (!next && list) {
+        await list.clear(true)
+        setSaved('')
+      }
+      setAccount(next)
+      setError('')
+    } catch (e) {
+      setAccount(undefined)
+      setError(message(e))
+      throw e
+    }
+  }, [base, session, list])
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   const [attempt, setAttempt] = useState(0)
@@ -62,7 +81,6 @@ function Account({ base, auth, uid }: { base: string; auth: Identity; uid: strin
       const store = await openList(JSON.stringify([base, import.meta.env.VITE_FIREBASE_PROJECT_ID, uid]))
       if (!active) { store.close(); return }
       close = store.close
-      const session = sessionFor(auth, uid)
       const client = meetingList(store, apiClient(base, uid, session))
       const cached = await client.read()
       if (!active) return
@@ -72,18 +90,18 @@ function Account({ base, auth, uid }: { base: string; auth: Identity; uid: strin
         setSelected(cached.snapshot.meeting_id)
         return
       }
-      const name = await profile(base, session)
+      const data = await profile(base, session)
       if (!active) return
-      if (!name) {
+      if (!data) {
         await client.clear(true)
         setSaved('')
         setSelected('')
       }
-      setAlias(name)
+      setAccount(data)
     }
     open().catch(e => { if (active) setError(message(e)) })
     return () => { active = false; close?.() }
-  }, [base, auth, uid, attempt])
+  }, [base, auth, uid, attempt, session])
 
   async function run(action: () => Promise<void>) {
     setBusy(true)
@@ -119,7 +137,7 @@ function Account({ base, auth, uid }: { base: string; auth: Identity; uid: strin
         setAttempt(n => n + 1)
         setList(undefined)
         setSaved('')
-        setAlias(undefined)
+        setAccount(undefined)
       }}>← Encuentros</button> : <strong>{alias || 'Mi cuenta'}</strong>}
       <button disabled={busy} onClick={() => run(logout)}>Salir</button>
     </div>
@@ -130,13 +148,14 @@ function Account({ base, auth, uid }: { base: string; auth: Identity; uid: strin
         {alias === null && <form onSubmit={e => {
           e.preventDefault()
           const name = String(new FormData(e.currentTarget).get('alias')).trim()
-          if (name) void run(async () => setAlias(await profile(base, sessionFor(auth, uid), name)))
+          if (name) void run(async () => setAccount(await profile(base, session, name)))
         }}>
           <input aria-label="Alias" name="alias" required maxLength={60} placeholder="Tu alias para el grupo" />
           <button disabled={busy}>Crear perfil</button>
         </form>}
         {alias === undefined && error && <button disabled={busy} onClick={() => window.location.reload()}>Reintentar</button>}
-        <Explore base={base} select={alias && !busy ? choose : undefined} />
+        {account && <button className="undo" disabled={busy} onClick={() => run(refresh)}>Actualizar mis permisos</button>}
+        <Explore base={base} groups={account ? { account, api, refresh } : undefined} select={alias && !busy ? choose : undefined} />
       </div>}
   </>
 }
