@@ -47,3 +47,19 @@ article small { color:#416651 }
 .group select { background:white; color:inherit; border:1px solid #718c80; border-radius:12px; font:inherit; padding:10px }
 .group a { color:#195842 }
 .person { padding:12px; border-radius:14px; background:#f4f5ed; overflow-wrap:anywhere }
+.album, .catalog { padding-top:14px; overflow-wrap:anywhere }
+.catalog-toggle { margin:6px 6px 6px 0 }
+.plant-photo { display:block; width:100%; height:clamp(155px,56vw,300px); border-radius:14px; object-fit:contain; background:#eef2e7; margin-bottom:12px }
+.fallback { display:grid; place-items:center; font-size:.91rem; color:#48634d }
+.controls { display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin:12px 0 }
+.listing { padding:16px 0; border-top:1px solid #d9e4d5 }
+.album dl { display:flex; flex-wrap:wrap; gap:12px; justify-content:space-between; background:#eef4e8; border-radius:14px; padding:12px }
+.album dt { font-size:.78rem }
+.album dd { font-size:1.2rem; font-weight:bold; margin:0 }
+.album fieldset { display:grid; gap:14px; min-width:0; width:100%; background:white; border:1px solid #d9e4d5; padding:16px; border-radius:18px }
+.album legend { font-weight:bold; padding:0 8px }
+.album label { display:block; min-width:0; font-size:.94rem }
+.album input:not([type=checkbox]),.album select { display:block; width:100%; min-width:0; max-width:100%; margin-top:6px; padding:10px; border:1px solid #718c80; border-radius:12px; background:white; color:inherit; font:inherit }
+.album input[type=checkbox] { min-width:0; width:20px; height:20px; margin-right:8px; vertical-align:middle; accent-color:#195842 }
+.amount { display:grid; grid-template-columns:2fr 3fr; gap:12px }
+nav + section { margin-top:18px }

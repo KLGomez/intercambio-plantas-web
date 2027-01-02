@@ -1,9 +1,13 @@
 import { Group, type GroupProps } from './Participation'
 import { permissions } from './groups'
-import { useEffect, useState } from 'react'
+import { Catalog } from './Catalog'
+import { listings, type Listings } from './listings'
+import { useEffect, useMemo, useState } from 'react'
 import { type Encounter, upcoming } from './account'
 
-export function Explore({ base, select, groups }: { base: string; groups?: GroupProps; select?: (id: string) => void }) {
+export function Explore({ base, select, groups, media }: { base: string; media?: Listings; groups?: GroupProps; select?: (id: string) => void }) {
+  const publicApi = useMemo(() => listings(base), [base])
+  const [expanded, setExpanded] = useState('')
   const [zone, setZone] = useState('')
   const [query, setQuery] = useState({ zone: '' })
   const [rows, setRows] = useState<Encounter[]>()
@@ -18,6 +22,19 @@ export function Explore({ base, select, groups }: { base: string; groups?: Group
     return () => controller.abort()
   }, [base, query])
 
+  function catalog(id: string) {
+    const access = groups && permissions(groups.account, id)
+    const member = !!(access?.approved && media)
+    const moderate = member && (groups?.account.admin === 1 || access?.own?.role === 'organizer')
+    return <>
+      <button className="catalog-toggle" aria-expanded={expanded === id}
+        onClick={() => setExpanded(expanded === id ? '' : id)}>
+        {expanded === id ? 'Cerrar catálogo' : member ? 'Ver catálogo del grupo' : 'Ver catálogo público'}
+      </button>
+      {expanded === id && <Catalog key={id + ':' + member} group={id}
+        api={member && media ? media : publicApi} member={member} moderate={moderate} />}
+    </>
+  }
   return <section>
     <h2>Próximos encuentros</h2>
     <form onSubmit={e => { e.preventDefault(); setQuery({ zone }) }}>
@@ -35,6 +52,7 @@ export function Explore({ base, select, groups }: { base: string; groups?: Group
         <p>{new Date(row.starts * 1000).toLocaleString('es-AR', {
           dateStyle: 'full', timeStyle: 'short', timeZone: row.timezone
         })}</p>
+        {row.integrated && rows.findIndex(item => item.group_id === row.group_id) === index && catalog(row.group_id)}
         {groups && row.integrated && rows.findIndex(item => item.group_id === row.group_id) === index &&
           <Group key={row.group_id} {...groups} id={row.group_id} name={row.name} />}
         {groups && permissions(groups.account, row.group_id).approved && select && row.integrated && row.status === 'confirmed' &&
