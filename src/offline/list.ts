@@ -11,7 +11,7 @@ type Mark = Pick<Line, 'item_id' | 'revision' | 'direction'> & {
   operation_id: string; meeting_revision: number; previous: number; total: number
 }
 type Pending = { trade: string; mark: Mark; readyAt: number; conflict?: boolean }
-export type State = { snapshot: Snapshot; pending: Pending[] }
+export type State = { snapshot: Snapshot; pending: Pending[]; refreshPending?: boolean }
 export type Storage = {
   read(): Promise<State | undefined>
   update(change: (state?: State) => State | undefined): Promise<void>
@@ -130,11 +130,14 @@ export function meetingList(store: Storage, api: Api, now = Date.now, uuid: () =
           }
         }
         current.pending = current.pending.filter(x => x !== operation)
+        // Persist the need for a fresh snapshot even if the next GET fails.
+        current.refreshPending = true
         return current
       })
     }
-    if (state.pending.length && (await store.read())?.pending.length === 0) {
-      await download(state.snapshot.meeting_id)
+    const latest = state.pending.length ? await store.read() : state
+    if (latest?.refreshPending && !latest.pending.length) {
+      await download(latest.snapshot.meeting_id)
     }
   }
 

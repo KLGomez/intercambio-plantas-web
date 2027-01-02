@@ -11,6 +11,7 @@ async function setup() {
   }
   const api = async (path, mark) => {
     if (!mark) {
+      if (state.failDownload) throw new Error('Sin señal')
       const line = { trade_id: 't', alias: 'Marta', quantity: 2, delivered: state.delivered, received: 0, revision: 4 }
       return Response.json({ meeting_id: 'm', meeting_revision: 2, lines: [
         { ...line, item_id: 'p', direction: 'give' },
@@ -77,6 +78,22 @@ test('un conflicto conserva las operaciones y requiere revisión',async () => {
   await assert.rejects(list.clear())
   await list.clear(true)
   assert.equal(await list.read(),undefined)
+})
+
+test('reanuda la descarga tras perder conexión sin reenviar una entrega confirmada', async () => {
+  const { list, restart, state } = await setup()
+  await list.mark('t', 'p', 2)
+  state.time = 5000
+  state.failDownload = true
+  await assert.rejects(list.sync(), /Sin señal/)
+  const saved = await list.read()
+  assert.equal(saved.pending.length, 0)
+  assert.equal(saved.refreshPending, true)
+  assert.equal(saved.snapshot.lines[0].delivered, 2)
+  state.failDownload = false
+  await restart().sync()
+  assert.equal(state.calls.length, 1)
+  assert.ok(!(await list.read()).refreshPending)
 })
 
 test('revocación elimina la lista y la cola',async () => {
