@@ -1,3 +1,4 @@
+import type { RequestProps } from './Negotiation'
 import { Group, type GroupProps } from './Participation'
 import { permissions } from './groups'
 import { Catalog } from './Catalog'
@@ -5,7 +6,7 @@ import { listings, type Listings } from './listings'
 import { useEffect, useMemo, useState } from 'react'
 import { type Encounter, upcoming } from './account'
 
-export function Explore({ base, select, groups, media }: { base: string; media?: Listings; groups?: GroupProps; select?: (id: string) => void }) {
+export function Explore({ base, select, groups, media, negotiation }: { negotiation?: Omit<RequestProps, 'meetings'>; base: string; media?: Listings; groups?: GroupProps; select?: (id: string) => void }) {
   const publicApi = useMemo(() => listings(base), [base])
   const [expanded, setExpanded] = useState('')
   const [zone, setZone] = useState('')
@@ -32,6 +33,8 @@ export function Explore({ base, select, groups, media }: { base: string; media?:
         {expanded === id ? 'Cerrar catálogo' : member ? 'Ver catálogo del grupo' : 'Ver catálogo público'}
       </button>
       {expanded === id && <Catalog key={id + ':' + member} group={id}
+        request={member && negotiation ? { ...negotiation, meetings: (rows ?? []).filter(m =>
+          m.group_id === id && m.integrated && m.status === 'confirmed') } : undefined}
         api={member && media ? media : publicApi} member={member} moderate={moderate} />}
     </>
   }

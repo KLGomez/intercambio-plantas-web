@@ -46,3 +46,13 @@ La web prepara fotos JPG, PNG o WebP en memoria, ajusta el lado mayor a 1600 pí
 Desde **Encuentros**, abrí el catálogo de un grupo integrado. La vista pública solo muestra fichas autorizadas. La vista de miembros incluye alias y disponibilidad. Los organizadores pueden revisar fichas ajenas. Reemplazar la imagen requiere una nueva aprobación. Archivar es definitivo y se bloquea si hay reservas.
 
 Para probar ambos repositorios juntos, ejecutá `python -m pytest tests/test_pilot.py -q -rs` desde el backend. La prueba de álbum usa fotos simuladas. Para fotos reales, iniciá la API con el grupo de dependencias photos y configurá el acceso de Firebase. La demo sin API sigue limitada a Mi lista.
+
+## Solicitudes y trueques
+
+En el modo conectado, abrí el catálogo privado de un grupo con un encuentro confirmado. En una ficha de otra persona, elegí **Solicitar intercambio**, seleccioná la fecha y la cantidad y enviá el pedido. La solicitud inicial no reserva unidades. Si se pierde la respuesta, repetir el mismo pedido en la misma sesión de la pantalla de cuenta reutiliza su clave. Tras recargar la web, consultá **Mis trueques** antes de volver a enviar.
+
+En **Mis trueques** podés consultar los pedidos recibidos y enviados. Abrí uno y elegí **Armar propuesta**. Usá **Ofrezco** para elegir fichas propias y **Pido** para elegir las de la otra persona. Un trueque necesita fichas de ambos lados. Una entrega solidaria solo admite fichas de un lado. Se pueden agregar hasta 40 fichas distintas.
+
+Cada contrapropuesta reemplaza la versión anterior y reinicia las aceptaciones. Ambas personas deben aceptar la misma versión para reservar. Usá **Actualizar** para consultar los cambios de la otra persona. Las operaciones de negociación requieren conexión. Una vez confirmada la reserva, podés abrir **Mi lista** para las entregas. Cancelar libera las unidades todavía pendientes.
+
+Para ejecutar el escenario con dos cuentas temporales desde el backend, usá `python -m pytest tests/test_pilot.py -k trade -q -rs`. La prueba usa el cliente de la web, HTTP y SQLite.

@@ -1,3 +1,5 @@
+import { tradeClient } from './tradeClient'
+import { TradePanel } from './Negotiation'
 import { MyAlbum } from './Album'
 import { listings } from './listings'
 import { groupApi, type Account as Profile } from './groups'
@@ -58,7 +60,13 @@ function Account({ base, auth, uid }: { base: string; auth: Identity; uid: strin
   const alias = account === null ? null : account?.alias
   const session = useMemo(() => sessionFor(auth, uid), [auth, uid])
   const media = useMemo(() => listings(base, session), [base, session])
-  const [album, setAlbum] = useState(false)
+  const trades = useMemo(() => tradeClient(base, session), [base, session])
+  const [section, setSection] = useState<'meetings' | 'album' | 'trades'>('meetings')
+  const [tradeId, setTradeId] = useState('')
+  function openTrade(id: string) {
+    setTradeId(id)
+    setSection('trades')
+  }
   const api = useMemo(() => groupApi(base, session), [base, session])
   const refresh = useCallback(async () => {
     try {
@@ -160,11 +168,14 @@ function Account({ base, auth, uid }: { base: string; auth: Identity; uid: strin
         {alias === undefined && error && <button disabled={busy} onClick={() => window.location.reload()}>Reintentar</button>}
         {account && <button className="undo" disabled={busy} onClick={() => run(refresh)}>Actualizar mis permisos</button>}
         {account && <nav aria-label="Secciones">
-          <button aria-pressed={!album} onClick={() => setAlbum(false)}>Encuentros</button>
-          <button aria-pressed={album} onClick={() => setAlbum(true)}>Mi álbum</button>
+          <button aria-pressed={section === 'meetings'} onClick={() => setSection('meetings')}>Encuentros</button>
+          <button aria-pressed={section === 'album'} onClick={() => setSection('album')}>Mi álbum</button>
+          <button aria-pressed={section === 'trades'} onClick={() => openTrade('')}>Mis trueques</button>
         </nav>}
-        {account && album ? <MyAlbum api={media} /> :
-          <Explore base={base} media={media} groups={account ? { account, api, refresh } : undefined}
+        {account && section === 'album' ? <MyAlbum api={media} /> :
+          account && section === 'trades' ? <TradePanel api={trades} id={tradeId} open={openTrade}
+            download={id => saved === id ? setSelected(id) : void choose(id)} /> :
+          <Explore base={base} media={media} negotiation={{ api: trades, open: openTrade }} groups={account ? { account, api, refresh } : undefined}
             select={alias && !busy ? choose : undefined} />}
       </div>}
   </>

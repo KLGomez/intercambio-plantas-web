@@ -1,10 +1,11 @@
+import { RequestForm, type RequestProps } from './Negotiation'
 import { useEffect, useState } from 'react'
 import { categories, type Entry, type Listings, type Private, type Results, type Review } from './listings'
 import { failure, Photo } from './Album'
 
-type Props = { api: Listings; group: string; member: boolean; moderate: boolean }
+type Props = { request?: RequestProps; api: Listings; group: string; member: boolean; moderate: boolean }
 
-export function CatalogCard({ api, group, member, moderate, item, review, busy }: Props & {
+export function CatalogCard({ request, api, group, member, moderate, item, review, busy }: Props & {
   item: Entry | Private; review: (item: Private, decision: Review) => void; busy: boolean
 }) {
   const [loaded, setLoaded] = useState(false)
@@ -16,6 +17,7 @@ export function CatalogCard({ api, group, member, moderate, item, review, busy }
     {detail && <>
       {detail.botanical && <p>{detail.botanical}</p>}
       <p>{detail.mine ? 'Tu publicación' : detail.alias} · {detail.available} disponibles ({detail.unit})</p>
+      {request && detail.mine === 0 && <RequestForm {...request} item={detail} />}
       {moderate && detail.mine === 0 && <div className="controls">
         {detail.opted_in === 1 && (detail.reviewed === 1 ?
           <button disabled={busy} onClick={() => review(detail, 'withdraw')}>Retirar del público</button> :
