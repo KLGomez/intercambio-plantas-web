@@ -1,0 +1,34 @@
+* { box-sizing:border-box }
+body { margin:0; background:#f4f5ed; color:#1a4036; font:16px/1.45 system-ui,sans-serif }
+main { max-width:640px; margin:auto; padding-bottom:32px }
+header { background:#174b3b; color:white; padding:24px; border-radius:0 0 26px 26px }
+.top,.sync,li,nav,h2 { display:flex; align-items:center; gap:10px }
+.top,.sync,li { justify-content:space-between }
+.top,small,.sync,aside,.detail span,em,b { font-size:.84rem }
+.top,small { color:#d4edce }
+h1 { font:normal 2.65rem Georgia,serif; margin:24px 0 12px }
+h2 { font-size:1.1rem; margin:0 }
+p { margin:4px 0 12px; font-size:.92rem }
+progress { display:block; width:100%; height:9px; margin:20px 0 5px; accent-color:#c4ed85 }
+.content { padding:16px }
+aside { background:#fae7bb; color:#684b12; text-align:center; padding:7px; border-radius:10px }
+button { min-height:44px; font:600 .9rem system-ui; cursor:pointer; border:0; border-radius:14px; padding:8px 13px; background:#195842; color:white }
+button:disabled { opacity:.52; cursor:default }
+button:focus-visible { outline:3px solid #c67214; outline-offset:2px }
+nav { padding:4px; background:#e2eadd; border-radius:17px; gap:2px }
+nav button { flex:1; padding:6px }
+nav button:not([aria-pressed=true]),.sync button,.undo { background:transparent; color:#23543e }
+.sync button,.undo { text-decoration:underline; text-underline-offset:4px }
+.sync { margin:6px 0 }
+article { margin-top:16px; background:white; padding:18px; border:1px solid #dde4d7; border-radius:20px }
+i { background:#dcefc7; border-radius:50%; width:38px; line-height:38px; text-align:center; font-style:normal }
+h3 { text-transform:uppercase; font-size:.76rem; color:#446159; letter-spacing:.09em; margin:14px 0 0 }
+section + section { border-top:1px solid #e5e9e3; margin-top:10px }
+ul { list-style:none; padding:0; margin:0 }
+li { padding:7px 0; flex-wrap:wrap }
+.detail,.actions { display:grid; gap:2px }
+.detail { flex:1 1 115px; overflow-wrap:anywhere }
+.actions { justify-items:end; margin-left:auto }
+.detail span { color:#556960 }
+em,[role=alert] { font-style:normal; color:#8a470c }
+@media(min-width:660px) { header { border-radius:26px; margin-top:30px } .content { padding:18px 0 } }
