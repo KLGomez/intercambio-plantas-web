@@ -10,7 +10,7 @@ export type Summary = {
   my_acceptance: number | null; their_acceptance: number | null
 }
 export type Line = { item_id: string; name: string; unit: string; quantity: number; outgoing: number; delivered: number }
-export type Detail = Summary & { lines: Line[] }
+export type Detail = Summary & { lines: Line[]; blocked_by_me: number }
 export type Option = { id: string; name: string; unit: string; available: number; botanical?: string }
 export type Interest = { meeting_id: string; item_id: string; quantity: number }
 export type Side = 'mine' | 'theirs'

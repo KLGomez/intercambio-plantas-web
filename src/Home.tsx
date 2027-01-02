@@ -1,3 +1,5 @@
+import { Inbox, Unread } from './Inbox'
+import { messages } from './messages'
 import { tradeClient } from './tradeClient'
 import { TradePanel } from './Negotiation'
 import { MyAlbum } from './Album'
@@ -61,9 +63,12 @@ function Account({ base, auth, uid }: { base: string; auth: Identity; uid: strin
   const session = useMemo(() => sessionFor(auth, uid), [auth, uid])
   const media = useMemo(() => listings(base, session), [base, session])
   const trades = useMemo(() => tradeClient(base, session), [base, session])
-  const [section, setSection] = useState<'meetings' | 'album' | 'trades'>('meetings')
+  const messaging = useMemo(() => messages(base, session), [base, session])
+  const [initialChat, setInitialChat] = useState(false)
+  const [section, setSection] = useState<'meetings' | 'album' | 'trades' | 'inbox'>('meetings')
   const [tradeId, setTradeId] = useState('')
-  function openTrade(id: string) {
+  function openTrade(id: string, chat = false) {
+    setInitialChat(chat)
     setTradeId(id)
     setSection('trades')
   }
@@ -171,9 +176,12 @@ function Account({ base, auth, uid }: { base: string; auth: Identity; uid: strin
           <button aria-pressed={section === 'meetings'} onClick={() => setSection('meetings')}>Encuentros</button>
           <button aria-pressed={section === 'album'} onClick={() => setSection('album')}>Mi álbum</button>
           <button aria-pressed={section === 'trades'} onClick={() => openTrade('')}>Mis trueques</button>
+          <button aria-pressed={section === 'inbox'} onClick={() => setSection('inbox')}>
+            Avisos {section !== 'inbox' && <Unread api={messaging} />}</button>
         </nav>}
         {account && section === 'album' ? <MyAlbum api={media} /> :
-          account && section === 'trades' ? <TradePanel api={trades} id={tradeId} open={openTrade}
+          account && section === 'inbox' ? <Inbox api={messaging} open={openTrade} /> :
+          account && section === 'trades' ? <TradePanel messaging={messaging} initialChat={initialChat} api={trades} id={tradeId} open={openTrade}
             download={id => saved === id ? setSelected(id) : void choose(id)} /> :
           <Explore base={base} media={media} negotiation={{ api: trades, open: openTrade }} groups={account ? { account, api, refresh } : undefined}
             select={alias && !busy ? choose : undefined} />}

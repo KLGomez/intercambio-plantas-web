@@ -56,3 +56,13 @@ En **Mis trueques** podés consultar los pedidos recibidos y enviados. Abrí uno
 Cada contrapropuesta reemplaza la versión anterior y reinicia las aceptaciones. Ambas personas deben aceptar la misma versión para reservar. Usá **Actualizar** para consultar los cambios de la otra persona. Las operaciones de negociación requieren conexión. Una vez confirmada la reserva, podés abrir **Mi lista** para las entregas. Cancelar libera las unidades todavía pendientes.
 
 Para ejecutar el escenario con dos cuentas temporales desde el backend, usá `python -m pytest tests/test_pilot.py -k trade -q -rs`. La prueba usa el cliente de la web, HTTP y SQLite.
+
+## Chat temporal y avisos
+
+En **Mis trueques**, abrí el detalle y elegí **Abrir chat**. Podés escribir hasta 300 caracteres. Si falla un envío, reintentalo sin editar el texto ni salir del chat para conservar la clave del mensaje. La conversación se consulta cada 10 segundos mientras está abierta y la pestaña está visible. El historial se recupera en páginas de 50 mensajes.
+
+El chat se cierra al cancelar o rechazar el acuerdo, al perder acceso o al vencer el plazo que indica la API. El bloqueo se aplica en todos los grupos y conserva las reservas. Desbloquear solo retira el bloqueo propio. Los mensajes y borradores viven en memoria mientras la conversación está abierta. No se guardan en IndexedDB ni se envían en segundo plano.
+
+En **Avisos** podés filtrar por pendientes o ver todo el historial. Los avisos de chat y negociación abren el trueque correspondiente. La lectura se registra al pulsar **Marcar como leído**. El contador y la primera página se actualizan cada 30 segundos con la pestaña visible. Son avisos internos, sin notificaciones del sistema operativo.
+
+Para probar en local, usá los dos repositorios actualizados y ejecutá `python -m pytest tests/test_chat.py tests/test_pilot.py -q -rs` desde el backend. La prueba de trueques también comprueba mensajes, lectura de avisos y bloqueos con dos cuentas temporales.

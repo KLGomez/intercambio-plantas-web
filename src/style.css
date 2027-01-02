@@ -77,3 +77,21 @@ nav + section { margin-top:18px }
 .trade .controls button { flex:1 1 150px }
 nav[aria-label="Secciones"] button { min-width:0; overflow-wrap:anywhere }
 @media(max-width:370px) { nav[aria-label="Secciones"] button { font-size:.78rem; padding:4px } }
+.badge { display:inline-block; background:#174b3b; color:white; border-radius:18px; padding:2px 6px; font-size:.78rem }
+.notice { display:grid; gap:5px; margin-top:12px; padding:15px; border-radius:16px; background:white; border-left:4px solid transparent }
+.notice.unread { border-color:#397448 }
+.notice span,.thread > p { color:#496658; font-size:.86rem }
+.notice .controls { margin:0 }
+.empty { padding:18px 0 }
+.thread { background:#f4f5ed; border-radius:16px; padding:12px }
+.thread h3 { margin:0; overflow-wrap:anywhere }
+.thread form { margin:10px 0 0 }
+.thread textarea { resize:vertical; width:100%; min-width:0; padding:12px; border-radius:12px; border:1px solid #8a9b8a; color:inherit; font:inherit }
+.thread .sync { margin:0 }
+.thread [role=alert] { color:#8a470c }
+.history { max-height:48vh; overflow:auto; overscroll-behavior:contain; overflow-anchor:none }
+.bubble { width:fit-content; max-width:90%; margin:9px 0; background:white; padding:10px 12px; border-radius:16px 16px 16px 4px; overflow-wrap:anywhere }
+.bubble.own { background:#dbeecb; margin-left:auto; border-radius:16px 16px 4px }
+.bubble p { margin:2px 0 0; white-space:pre-wrap }
+.bubble small { font-size:.74rem; color:#395747 }
+@media(max-width:520px) { nav[aria-label="Secciones"] { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)) } }

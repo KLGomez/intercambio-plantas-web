@@ -1,3 +1,5 @@
+import { Conversation } from './Conversation'
+import type { Messaging } from './messages'
 import { useEffect, useState } from 'react'
 import { failure } from './Album'
 import type { Encounter } from './account'
@@ -136,9 +138,9 @@ export function Terms({ trade }: { trade: Detail }) {
   </>
 }
 
-type PanelProps = { api: Trades; id: string; open: (id: string) => void; download: (id: string) => void }
+type PanelProps = { messaging: Messaging; initialChat: boolean; api: Trades; id: string; open: (id: string) => void; download: (id: string) => void }
 
-export function TradePanel({ api, id, open, download }: PanelProps) {
+export function TradePanel({ messaging, initialChat, api, id, open, download }: PanelProps) {
   const [page, setPage] = useState(1)
   const [version, setVersion] = useState(0)
   const [list, setList] = useState<Summary[]>()
@@ -198,6 +200,7 @@ export function TradePanel({ api, id, open, download }: PanelProps) {
     </>}
     {trade && trade.id === id && options && <article>
       <Terms trade={trade} />
+      {!editing && <Conversation key={trade.id} api={messaging} trade={trade} initial={initialChat} />}
       {editing ? <Editor trade={trade} api={api} save={save} busy={busy} close={() => setEditing(false)} /> :
         <div className="controls">
           {options.editing && <button disabled={busy} onClick={() => setEditing(true)}>
