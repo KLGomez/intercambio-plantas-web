@@ -66,3 +66,15 @@ El chat se cierra al cancelar o rechazar el acuerdo, al perder acceso o al vence
 En **Avisos** podés filtrar por pendientes o ver todo el historial. Los avisos de chat y negociación abren el trueque correspondiente. La lectura se registra al pulsar **Marcar como leído**. El contador y la primera página se actualizan cada 30 segundos con la pestaña visible. Son avisos internos, sin notificaciones del sistema operativo.
 
 Para probar en local, usá los dos repositorios actualizados y ejecutá `python -m pytest tests/test_chat.py tests/test_pilot.py -q -rs` desde el backend. La prueba de trueques también comprueba mensajes, lectura de avisos y bloqueos con dos cuentas temporales.
+
+## Calendario y reconfirmaciones
+
+En el modo conectado, **Calendario** reúne las reservas que requieren respuesta. También se puede llegar desde un aviso de cambio de fecha o desde el detalle de un trueque. Cada acuerdo se confirma por separado. La reserva se conserva mientras se esperan las respuestas. Si una persona rechaza el cambio o vence el plazo, se cancelan las cantidades pendientes sin deshacer entregas ya registradas.
+
+Los organizadores aprobados pueden gestionar las fechas de su grupo aunque todavía no haya encuentros publicados. Administración puede crear grupos y gestionar todos los calendarios. El piloto usa el horario de Buenos Aires (UTC−3). Para un grupo externo se solicita una fuente interna.
+
+- Una fecha nueva se guarda como borrador tentativo salvo que se marquen las opciones de confirmación y publicación.
+- La frecuencia permite cargar hasta doce meses desde el último domingo o el segundo sábado del mes. La primera fecha debe coincidir con la regla. Cambiar la frecuencia no modifica encuentros existentes.
+- Para reprogramar, ingresá un inicio y un fin nuevos y elegí hasta cuándo se puede responder. Las dos partes deben confirmar nuevamente. La cancelación de un encuentro afecta a todos sus acuerdos abiertos.
+
+Con ambos repositorios actualizados, ejecutá `python -m pytest tests/test_pilot.py -k calendar -q -rs` desde el backend para probar el recorrido con dos cuentas temporales.

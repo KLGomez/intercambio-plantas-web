@@ -95,3 +95,19 @@ nav[aria-label="Secciones"] button { min-width:0; overflow-wrap:anywhere }
 .bubble p { margin:2px 0 0; white-space:pre-wrap }
 .bubble small { font-size:.74rem; color:#395747 }
 @media(max-width:520px) { nav[aria-label="Secciones"] { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)) } }
+.calendar { overflow-wrap:anywhere }
+.calendar details { margin:14px 0; padding:10px 14px; background:white; border:1px solid #d9e4d5; border-radius:14px }
+.calendar summary { cursor:pointer; font-weight:650; padding:8px 0 }
+.calendar form,.calendar label { display:grid; gap:8px; width:100%; min-width:0 }
+.calendar label { font-size:.94rem; margin:6px 0 }
+.calendar input:not([type=checkbox]),.calendar select { color:inherit; background:white; font:inherit; width:100%; min-width:0; min-height:44px; border:1px solid #718c80; padding:9px; border-radius:12px }
+.calendar label:has(input[type=checkbox]) { display:flex; align-items:center }
+.calendar input[type=checkbox] { accent-color:#195842; min-width:20px; height:20px; flex:none }
+.calendar small { color:#416651 }
+.calendar [role=status] { background:#dbeecb; padding:12px; border-radius:12px }
+.calendar h3 { margin:18px 0 10px }
+nav[aria-label="Secciones"] { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)) }
+@media(max-width:560px) {
+  nav[aria-label="Secciones"] { grid-template-columns:repeat(2,minmax(0,1fr)) }
+  nav[aria-label="Secciones"] button:last-child { grid-column:1/-1 }
+}
