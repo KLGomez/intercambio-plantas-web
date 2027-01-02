@@ -2,8 +2,8 @@ import { useEffect, useState } from 'react'
 import { noticeTitle, terminal, type Messaging, type Notice } from './messages'
 import { failure } from './Album'
 
-export function NoticeRow({ notice, busy, read, open }: {
-  notice: Notice; busy: boolean; read: () => void; open: (id: string, chat: boolean) => void
+export function NoticeRow({ notice, busy, read, open, calendar }: {
+  calendar: () => void; notice: Notice; busy: boolean; read: () => void; open: (id: string, chat: boolean) => void
 }) {
   const chat = notice.kind === 'chat.message'
   const unread = notice.read_at === null
@@ -15,12 +15,13 @@ export function NoticeRow({ notice, busy, read, open }: {
     <div className="controls">
       {(chat || notice.kind.startsWith('trade.')) && <button disabled={busy}
         onClick={() => open(notice.ref, chat)}>{chat ? 'Abrir chat' : 'Ver trueque'}</button>}
+      {notice.kind === 'meeting.rescheduled' && <button disabled={busy} onClick={calendar}>Revisar fechas</button>}
       {unread && <button className="undo" disabled={busy} onClick={read}>Marcar como leído</button>}
     </div>
   </li>
 }
 
-export function Inbox({ api, open }: { api: Messaging; open: (id: string, chat: boolean) => void }) {
+export function Inbox({ api, open, calendar }: { calendar: () => void; api: Messaging; open: (id: string, chat: boolean) => void }) {
   const [query, setQuery] = useState({ page: 1, unread: true })
   const [rows, setRows] = useState<Notice[]>()
   const [busy, setBusy] = useState(false)
@@ -82,7 +83,7 @@ export function Inbox({ api, open }: { api: Messaging; open: (id: string, chat: 
     {rows && <>
       {!rows.length && <p className="empty">{page > 1 ? 'No hay más avisos.' :
         unread ? 'Estás al día. No tenés avisos pendientes.' : 'Todavía no tenés avisos.'}</p>}
-      <ul>{rows.map(notice => <NoticeRow key={notice.event_id} notice={notice} busy={busy}
+      <ul>{rows.map(notice => <NoticeRow calendar={calendar} key={notice.event_id} notice={notice} busy={busy}
         read={() => read(notice)} open={open} />)}</ul>
       {(page > 1 || rows.length === 50) && <div className="controls">
         <button disabled={busy || page === 1} onClick={() => change(page - 1, unread)}>Anterior</button>

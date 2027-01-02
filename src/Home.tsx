@@ -1,3 +1,5 @@
+import { Calendar } from './Calendar'
+import { calendarClient } from './calendarClient'
 import { Inbox, Unread } from './Inbox'
 import { messages } from './messages'
 import { tradeClient } from './tradeClient'
@@ -64,8 +66,10 @@ function Account({ base, auth, uid }: { base: string; auth: Identity; uid: strin
   const media = useMemo(() => listings(base, session), [base, session])
   const trades = useMemo(() => tradeClient(base, session), [base, session])
   const messaging = useMemo(() => messages(base, session), [base, session])
+  const calendar = useMemo(() => calendarClient(base, session), [base, session])
+  const openCalendar = () => setSection('calendar')
   const [initialChat, setInitialChat] = useState(false)
-  const [section, setSection] = useState<'meetings' | 'album' | 'trades' | 'inbox'>('meetings')
+  const [section, setSection] = useState<'meetings' | 'album' | 'trades' | 'inbox' | 'calendar'>('meetings')
   const [tradeId, setTradeId] = useState('')
   function openTrade(id: string, chat = false) {
     setInitialChat(chat)
@@ -178,10 +182,12 @@ function Account({ base, auth, uid }: { base: string; auth: Identity; uid: strin
           <button aria-pressed={section === 'trades'} onClick={() => openTrade('')}>Mis trueques</button>
           <button aria-pressed={section === 'inbox'} onClick={() => setSection('inbox')}>
             Avisos {section !== 'inbox' && <Unread api={messaging} />}</button>
+          <button aria-pressed={section === 'calendar'} onClick={openCalendar}>Calendario</button>
         </nav>}
         {account && section === 'album' ? <MyAlbum api={media} /> :
-          account && section === 'inbox' ? <Inbox api={messaging} open={openTrade} /> :
-          account && section === 'trades' ? <TradePanel messaging={messaging} initialChat={initialChat} api={trades} id={tradeId} open={openTrade}
+          account && section === 'calendar' ? <Calendar api={calendar} admin={!!account.admin} open={openTrade} /> :
+          account && section === 'inbox' ? <Inbox calendar={openCalendar} api={messaging} open={openTrade} /> :
+          account && section === 'trades' ? <TradePanel calendar={openCalendar} messaging={messaging} initialChat={initialChat} api={trades} id={tradeId} open={openTrade}
             download={id => saved === id ? setSelected(id) : void choose(id)} /> :
           <Explore base={base} media={media} negotiation={{ api: trades, open: openTrade }} groups={account ? { account, api, refresh } : undefined}
             select={alias && !busy ? choose : undefined} />}

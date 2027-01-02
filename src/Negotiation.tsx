@@ -115,11 +115,18 @@ function Editor({ trade, api, save, close, busy }: {
   </form>
 }
 
+export function tradeStatus(trade: Summary) {
+  if (trade.reconfirmation === 'pending') return 'Reconfirmá la nueva fecha'
+  if (trade.reconfirmation === 'waiting') return 'Falta que confirme ' + trade.alias
+  if (trade.reconfirmation === 'expired') return 'Plazo de reconfirmación vencido'
+  return statuses[trade.status]
+}
+
 export function Terms({ trade }: { trade: Detail }) {
   return <>
     <h2>{trade.alias}</h2>
     <p>{date(trade)} · {trade.place}</p>
-    <strong>{statuses[trade.status]}</strong>
+    <strong>{tradeStatus(trade)}</strong>
     <p>{trade.status === 'pending' ? (trade.requested_by_me ? 'Solicitud enviada' : 'Solicitud recibida')
       : trade.kind === 'gift' ? 'Entrega solidaria' : 'Trueque'} · Versión {trade.revision}</p>
     {[1, 0].map(direction => {
@@ -138,9 +145,9 @@ export function Terms({ trade }: { trade: Detail }) {
   </>
 }
 
-type PanelProps = { messaging: Messaging; initialChat: boolean; api: Trades; id: string; open: (id: string) => void; download: (id: string) => void }
+type PanelProps = { calendar: () => void; messaging: Messaging; initialChat: boolean; api: Trades; id: string; open: (id: string) => void; download: (id: string) => void }
 
-export function TradePanel({ messaging, initialChat, api, id, open, download }: PanelProps) {
+export function TradePanel({ calendar, messaging, initialChat, api, id, open, download }: PanelProps) {
   const [page, setPage] = useState(1)
   const [version, setVersion] = useState(0)
   const [list, setList] = useState<Summary[]>()
@@ -189,7 +196,7 @@ export function TradePanel({ messaging, initialChat, api, id, open, download }: 
     {!id && list && <>
       {!list.length && <p>{page === 1 ? 'Todavía no tenés trueques. Elegí una ficha en el catálogo de tu grupo.' : 'No hay más trueques.'}</p>}
       {list.map(row => <button className="trade-card" key={row.id} onClick={() => open(row.id)}>
-        <strong>{row.alias} · {statuses[row.status]}</strong>
+        <strong>{row.alias} · {tradeStatus(row)}</strong>
         <span>{date(row)} · {row.place}</span>
         <span>{row.requested_by_me ? 'Enviado' : 'Recibido'} · Ver detalle →</span>
       </button>)}
@@ -209,7 +216,8 @@ export function TradePanel({ messaging, initialChat, api, id, open, download }: 
             if (confirm('¿Aceptar la versión ' + trade.revision + '? Al aceptar ambos se reservarán las cantidades.'))
               void save(() => api.accept(trade))
           }}>Aceptar propuesta</button>}
-          {options.reserved && <button disabled={busy} onClick={() => download(trade.meeting_id)}>Abrir Mi lista</button>}
+          {trade.reconfirmation === 'pending' && <button disabled={busy} onClick={calendar}>Revisar fecha</button>}
+          {options.reserved && !trade.reconfirmation && <button disabled={busy} onClick={() => download(trade.meeting_id)}>Abrir Mi lista</button>}
           {options.close && <button className="undo" disabled={busy} onClick={() => {
             if (confirm('¿' + options.close + ' con ' + trade.alias + '?' +
               (options.reserved ? ' Se liberarán solo las cantidades pendientes de entrega.' : '')))

@@ -7,6 +7,7 @@ export const statuses = {
 export type Summary = {
   id: string; alias: string; group_id: string; meeting_id: string; starts: number; timezone: string; place: string
   kind: 'swap' | 'gift'; status: keyof typeof statuses; revision: number; requested_by_me: number
+  reconfirmation?: 'pending' | 'waiting' | 'expired' | null
   my_acceptance: number | null; their_acceptance: number | null
 }
 export type Line = { item_id: string; name: string; unit: string; quantity: number; outgoing: number; delivered: number }
