@@ -36,3 +36,13 @@ En la vista de encuentros, el primer encuentro de cada grupo integrado muestra e
 - La API vuelve a validar cada permiso y la versión del registro. Ante un conflicto se debe volver a consultar la lista antes de decidir. Las solicitudes y acciones de moderación requieren conexión y no se guardan en la cola de entregas.
 
 La gestión se muestra para los grupos que aparecen en los próximos encuentros de la búsqueda. Todavía no hay un directorio independiente para los grupos sin encuentros publicados.
+
+## Álbum y catálogo
+
+En el modo conectado, ingresá con tu cuenta y abrí **Mi álbum**. Podés compartir una ficha en varios grupos aprobados aunque no tengan un encuentro próximo. Todos usan el mismo inventario. La difusión pública es opcional y requiere aprobación por grupo.
+
+La web prepara fotos JPG, PNG o WebP en memoria, ajusta el lado mayor a 1600 píxeles y envía WebP de hasta 4 MiB. La carga temporal ocupa un espacio durante 15 minutos. Si se corta la conexión después de subir la foto, reintentá desde el mismo formulario. Si lo cerraste, revisá el álbum antes de enviar otra ficha. Las fotos no se guardan en la lista sin conexión.
+
+Desde **Encuentros**, abrí el catálogo de un grupo integrado. La vista pública solo muestra fichas autorizadas. La vista de miembros incluye alias y disponibilidad. Los organizadores pueden revisar fichas ajenas. Reemplazar la imagen requiere una nueva aprobación. Archivar es definitivo y se bloquea si hay reservas.
+
+Para probar ambos repositorios juntos, ejecutá `python -m pytest tests/test_pilot.py -q -rs` desde el backend. La prueba de álbum usa fotos simuladas. Para fotos reales, iniciá la API con el grupo de dependencias photos y configurá el acceso de Firebase. La demo sin API sigue limitada a Mi lista.

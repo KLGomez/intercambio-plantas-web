@@ -1,3 +1,5 @@
+import { MyAlbum } from './Album'
+import { listings } from './listings'
 import { groupApi, type Account as Profile } from './groups'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { profile, sessionFor, type Identity, type User } from './account'
@@ -55,6 +57,8 @@ function Account({ base, auth, uid }: { base: string; auth: Identity; uid: strin
   const [account, setAccount] = useState<Profile | null>()
   const alias = account === null ? null : account?.alias
   const session = useMemo(() => sessionFor(auth, uid), [auth, uid])
+  const media = useMemo(() => listings(base, session), [base, session])
+  const [album, setAlbum] = useState(false)
   const api = useMemo(() => groupApi(base, session), [base, session])
   const refresh = useCallback(async () => {
     try {
@@ -155,7 +159,13 @@ function Account({ base, auth, uid }: { base: string; auth: Identity; uid: strin
         </form>}
         {alias === undefined && error && <button disabled={busy} onClick={() => window.location.reload()}>Reintentar</button>}
         {account && <button className="undo" disabled={busy} onClick={() => run(refresh)}>Actualizar mis permisos</button>}
-        <Explore base={base} groups={account ? { account, api, refresh } : undefined} select={alias && !busy ? choose : undefined} />
+        {account && <nav aria-label="Secciones">
+          <button aria-pressed={!album} onClick={() => setAlbum(false)}>Encuentros</button>
+          <button aria-pressed={album} onClick={() => setAlbum(true)}>Mi álbum</button>
+        </nav>}
+        {account && album ? <MyAlbum api={media} /> :
+          <Explore base={base} media={media} groups={account ? { account, api, refresh } : undefined}
+            select={alias && !busy ? choose : undefined} />}
       </div>}
   </>
 }
