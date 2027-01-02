@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { tradeClient } from '../src/tradeClient.ts'
+import { messages } from '../src/messages.ts'
 import { listings } from '../src/listings.ts'
 
 const tokens = JSON.parse(readFileSync(0, 'utf8'))
@@ -14,6 +15,21 @@ const stock = async () => {
   return [row.available, row.reserved]
 }
 const id = await bea.start({ meeting_id: 'g', item_id: 'p', quantity: 2 })
+const sender = messages(base, session('b'))
+const recipient = messages(base, session('a'))
+const text = 'Llevo la maceta a la plaza'
+const sent = await sender.send(id, text, 'first-message')
+assert.deepEqual(await sender.send(id, text, 'first-message'), sent)
+const history = await recipient.history(id)
+assert.equal(history.messages.length, 1)
+assert.equal(history.messages[0].body, text)
+assert.equal(history.messages[0].mine, 0)
+const alerts = await recipient.inbox(1, true)
+assert.ok(!JSON.stringify(alerts).includes(text))
+const notice = alerts.find(row => row.kind === 'chat.message')
+assert.equal(notice.ref, id)
+await recipient.read(notice.event_id)
+assert.ok(!(await recipient.inbox(1, true)).some(row => row.event_id === notice.event_id))
 const first = await ana.detail(id)
 assert.equal(first.lines[0].unit, 'gajo')
 assert.equal(first.place, 'Plaza')
@@ -32,7 +48,19 @@ assert.deepEqual(await stock(), [10, 0])
 await ana.accept(await ana.detail(id))
 assert.deepEqual(await stock(), [7, 3])
 assert.equal((await bea.list(1)).find(t => t.id === id).status, 'confirmed')
+await recipient.block(id, true)
+assert.equal((await ana.detail(id)).blocked_by_me, 1)
+assert.equal((await bea.detail(id)).blocked_by_me, 0)
+await assert.rejects(sender.history(id), { status: 404 })
+assert.deepEqual(await stock(), [7, 3])
+await recipient.block(id, false)
+assert.equal((await sender.history(id)).messages.length, 1)
 await bea.cancel(await bea.detail(id))
+await assert.rejects(recipient.history(id), { status: 404 })
+const events = (await recipient.inbox(1, false)).map(row => row.kind)
+for (const kind of ['trade.requested','trade.negotiating','trade.accepted','trade.cancelled'])
+  assert.ok(events.includes(kind), kind)
+assert.ok((await sender.inbox(1, true)).some(row => row.kind === 'trade.confirmed'))
 assert.deepEqual(await stock(), [10, 0])
 const gift = await bea.start({ meeting_id: 'g', item_id: 'p', quantity: 1 })
 const request = await ana.detail(gift)

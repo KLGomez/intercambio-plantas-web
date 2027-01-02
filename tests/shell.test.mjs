@@ -32,6 +32,8 @@ test('la caché sirve la portada sin red y deja pasar los datos privados', async
   assert.equal(await request('/'), 'cached /index.html')
   assert.equal(await request('/assets/main.js'), 'cached /assets/main.js')
   assert.equal(request('/v1/meetings/g/my-list'), undefined)
+  assert.equal(request('/v1/trades/x/messages'), undefined)
+  assert.equal(request('/v1/me/notifications?page=1'), undefined)
   assert.equal(request('/v1/trades/x/deliveries', 'POST'), undefined)
   assert.equal(await request(sdk), 'cached ' + sdk)
   assert.equal(request(sdk + '?token=abc'), undefined)
