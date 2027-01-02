@@ -23,17 +23,30 @@ export function Meeting({ list, meetingId, reset }: Props) {
         else if (!saved?.pending.length && saved && !saved.refreshPending) setError('')
       } catch { if (active) setError('No pudimos leer la lista guardada.') }
     }
+    // Refresh access and quantities on opening and reconnecting a private list.
+    const refresh = async () => {
+      if (reset || !navigator.onLine) return
+      try {
+        const saved = await list.read()
+        if (!active || !saved || saved.pending.length || saved.refreshPending) return
+        await list.download(meetingId)
+        await read()
+      } catch (e) { await read(e) }
+    }
     void read()
+    void refresh()
+    window.addEventListener('online', refresh)
     const disconnect = list.connect(read)
     window.addEventListener('online', status)
     window.addEventListener('offline', status)
     return () => {
       active = false
       disconnect()
+      window.removeEventListener('online', refresh)
       window.removeEventListener('online', status)
       window.removeEventListener('offline', status)
     }
-  }, [list])
+  }, [list, meetingId, reset])
 
   useEffect(() => {
     const next = data?.pending.find(p => p.readyAt > now)

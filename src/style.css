@@ -32,3 +32,66 @@ li { padding:7px 0; flex-wrap:wrap }
 .detail span { color:#556960 }
 em,[role=alert] { font-style:normal; color:#8a470c }
 @media(min-width:660px) { header { border-radius:26px; margin-top:30px } .content { padding:18px 0 } }
+form,.login { display:flex; gap:8px; margin:14px 0 24px; flex-wrap:wrap }
+input { flex:1; min-width:120px; padding:11px; border:1px solid #718c80; border-radius:12px; font:inherit }
+.login h2,.saved { width:100% }
+.login button { flex:1 1 185px }
+article small { color:#416651 }
+.account { padding:0 16px; overflow-wrap:anywhere }
+.saved { margin-bottom:20px }
+.group { margin:12px 0; padding:12px 0; border-top:1px solid #d9e4d5 }
+.group form,.review { display:grid; gap:10px; min-width:0; margin:10px 0 }
+.group input[type=checkbox] { min-width:0; width:20px; height:20px; vertical-align:middle; accent-color:#195842 }
+.group label { line-height:1.6 }
+.group input:not([type=checkbox]),.group select { min-width:0; width:100% }
+.group select { background:white; color:inherit; border:1px solid #718c80; border-radius:12px; font:inherit; padding:10px }
+.group a { color:#195842 }
+.person { padding:12px; border-radius:14px; background:#f4f5ed; overflow-wrap:anywhere }
+.album, .catalog { padding-top:14px; overflow-wrap:anywhere }
+.catalog-toggle { margin:6px 6px 6px 0 }
+.plant-photo { display:block; width:100%; height:clamp(155px,56vw,300px); border-radius:14px; object-fit:contain; background:#eef2e7; margin-bottom:12px }
+.fallback { display:grid; place-items:center; font-size:.91rem; color:#48634d }
+.controls { display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin:12px 0 }
+.listing { padding:16px 0; border-top:1px solid #d9e4d5 }
+.album dl { display:flex; flex-wrap:wrap; gap:12px; justify-content:space-between; background:#eef4e8; border-radius:14px; padding:12px }
+.album dt { font-size:.78rem }
+.album dd { font-size:1.2rem; font-weight:bold; margin:0 }
+.album fieldset { display:grid; gap:14px; min-width:0; width:100%; background:white; border:1px solid #d9e4d5; padding:16px; border-radius:18px }
+.album legend { font-weight:bold; padding:0 8px }
+.album label { display:block; min-width:0; font-size:.94rem }
+.album input:not([type=checkbox]),.album select { display:block; width:100%; min-width:0; max-width:100%; margin-top:6px; padding:10px; border:1px solid #718c80; border-radius:12px; background:white; color:inherit; font:inherit }
+.album input[type=checkbox] { min-width:0; width:20px; height:20px; margin-right:8px; vertical-align:middle; accent-color:#195842 }
+.amount { display:grid; grid-template-columns:2fr 3fr; gap:12px }
+nav + section { margin-top:18px }
+.trade { overflow-wrap:anywhere }
+.trade summary { cursor:pointer; font-weight:650; padding:12px 0; text-decoration:underline; text-underline-offset:4px }
+.trade form,.trade fieldset,.trade label { display:grid; gap:8px; min-width:0; width:100% }
+.trade fieldset { margin:0; padding:0; border:none }
+.trade input,.trade select { width:100%; min-width:0; max-width:100%; min-height:44px; background:white; border:1px solid #718c80; border-radius:12px; padding:8px; color:inherit; font:inherit }
+.trade-row { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 0; border-bottom:1px solid #e1e6dc }
+.trade-row button { flex-shrink:0 }
+.trade-card { display:grid; gap:5px; width:100%; text-align:left; background:white; color:#174b3b; padding:16px; border:1px solid #d6dfd2; margin-bottom:10px; font-weight:400 }
+.trade-card strong { font-size:1rem }
+.trade-card:hover { background:#e4efd8 }
+.trade aside { margin:12px 0 }
+.trade .controls button { flex:1 1 150px }
+nav[aria-label="Secciones"] button { min-width:0; overflow-wrap:anywhere }
+@media(max-width:370px) { nav[aria-label="Secciones"] button { font-size:.78rem; padding:4px } }
+.badge { display:inline-block; background:#174b3b; color:white; border-radius:18px; padding:2px 6px; font-size:.78rem }
+.notice { display:grid; gap:5px; margin-top:12px; padding:15px; border-radius:16px; background:white; border-left:4px solid transparent }
+.notice.unread { border-color:#397448 }
+.notice span,.thread > p { color:#496658; font-size:.86rem }
+.notice .controls { margin:0 }
+.empty { padding:18px 0 }
+.thread { background:#f4f5ed; border-radius:16px; padding:12px }
+.thread h3 { margin:0; overflow-wrap:anywhere }
+.thread form { margin:10px 0 0 }
+.thread textarea { resize:vertical; width:100%; min-width:0; padding:12px; border-radius:12px; border:1px solid #8a9b8a; color:inherit; font:inherit }
+.thread .sync { margin:0 }
+.thread [role=alert] { color:#8a470c }
+.history { max-height:48vh; overflow:auto; overscroll-behavior:contain; overflow-anchor:none }
+.bubble { width:fit-content; max-width:90%; margin:9px 0; background:white; padding:10px 12px; border-radius:16px 16px 16px 4px; overflow-wrap:anywhere }
+.bubble.own { background:#dbeecb; margin-left:auto; border-radius:16px 16px 4px }
+.bubble p { margin:2px 0 0; white-space:pre-wrap }
+.bubble small { font-size:.74rem; color:#395747 }
+@media(max-width:520px) { nav[aria-label="Secciones"] { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)) } }
