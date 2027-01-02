@@ -19,15 +19,19 @@ export type Storage = {
 type Api = (path: string, body?: Mark) => Promise<Response>
 
 export function apiClient(base: string, uid: string,
-  session: () => Promise<{ uid: string; token: string }>): Api {
+  session: (force?: boolean) => Promise<{ uid: string; token: string }>): Api {
   return async (path, body) => {
-    const current = await session()
-    if (current.uid !== uid || !current.token) throw new Error("Sesión incorrecta")
-    return fetch(base + path, {
-      method: body ? 'POST' : 'GET', cache: 'no-store',
-      headers: { Authorization: 'Bearer ' + current.token, 'Content-Type': 'application/json' },
-      body: body ? JSON.stringify(body) : undefined
-    })
+    const send = async (force: boolean) => {
+      const current = await session(force)
+      if (current.uid !== uid || !current.token) throw new Error("Sesión incorrecta")
+      return fetch(base + path, {
+        method: body ? 'POST' : 'GET', cache: 'no-store', redirect: 'error', credentials: 'omit',
+        headers: { Authorization: 'Bearer ' + current.token, 'Content-Type': 'application/json' },
+        body: body ? JSON.stringify(body) : undefined
+      })
+    }
+    const response = await send(false)
+    return response.status === 401 ? send(true) : response
   }
 }
 
@@ -53,6 +57,8 @@ export function meetingList(store: Storage, api: Api, now = Date.now, uuid: () =
     if (response.status === 403 || response.status === 404) {
       await store.update(s => s?.snapshot.meeting_id === id ? undefined : s)
     }
+    if (response.status === 404) throw new Error('No hay acuerdos disponibles para este encuentro.')
+    if (response.status === 403) throw new Error('Acceso revocado.')
     if (!response.ok) throw new Error('No se pudo actualizar la lista')
     const snapshot: Snapshot = await response.json()
     if (snapshot.meeting_id !== id || !Array.isArray(snapshot.lines)) throw new Error('Lista inválida')
