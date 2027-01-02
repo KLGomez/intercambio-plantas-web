@@ -32,3 +32,10 @@ li { padding:7px 0; flex-wrap:wrap }
 .detail span { color:#556960 }
 em,[role=alert] { font-style:normal; color:#8a470c }
 @media(min-width:660px) { header { border-radius:26px; margin-top:30px } .content { padding:18px 0 } }
+form,.login { display:flex; gap:8px; margin:14px 0 24px; flex-wrap:wrap }
+input { flex:1; min-width:120px; padding:11px; border:1px solid #718c80; border-radius:12px; font:inherit }
+.login h2,.saved { width:100% }
+.login button { flex:1 1 185px }
+article small { color:#416651 }
+.account { padding:0 16px; overflow-wrap:anywhere }
+.saved { margin-bottom:20px }

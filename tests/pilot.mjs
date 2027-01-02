@@ -4,6 +4,10 @@ import { apiClient, meetingList } from '../src/offline/list.ts'
 
 // Invoked by backend/tests/test_pilot.py with disposable credentials.
 const tokens = JSON.parse(readFileSync(0, 'utf8'))
+const { upcoming, profile } = await import('../src/account.ts')
+const encounters = await upcoming(process.argv[2], 'Sur')
+assert.ok(encounters.some(row => row.id === 'g' && row.integrated))
+assert.equal(await profile(process.argv[2], async () => ({ uid: 'a', token: tokens.a })), 'Ana')
 let now = 0
 function device(uid) {
   let saved, mode = 'online'

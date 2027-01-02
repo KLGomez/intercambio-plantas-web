@@ -3,6 +3,8 @@ import { meetingList } from './offline/list.ts'
 import { openList } from './offline/storage.ts'
 import { Meeting } from './Meeting'
 import { demoApi, resetDemo } from './demo'
+import { apiBase } from './account'
+import { Home } from './Home'
 import './style.css'
 
 const root = createRoot(document.getElementById('root')!)
@@ -13,6 +15,10 @@ if (import.meta.env.PROD && 'serviceWorker' in navigator) {
 }
 
 async function start() {
+  if (import.meta.env.VITE_API_BASE_URL) {
+    root.render(<Home base={apiBase(import.meta.env.VITE_API_BASE_URL)} />)
+    return
+  }
   const store = await openList('demo:plantas-v1')
   const list = meetingList(store, demoApi)
   if (!await list.read() && navigator.onLine) await list.download('demo')
